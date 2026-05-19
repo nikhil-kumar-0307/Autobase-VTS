@@ -1,6 +1,6 @@
-﻿using System;
+﻿// Controllers/AccountController.cs
+using System;
 using System.Linq;
-using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
 using autobase.Data;
@@ -13,18 +13,16 @@ namespace autobase.Controllers
     {
         private readonly AutobaseDbContext _db = new AutobaseDbContext();
 
-        // GET: Account/Login
+        // GET: /Login  (default route)
         [HttpGet]
         public ActionResult Login()
         {
-            // If already authenticated, redirect to home
             if (Request.IsAuthenticated)
-                return RedirectToAction("Index", "Home");
-
+                return RedirectToDashboard();
             return View();
         }
 
-        // POST: Account/Login
+        // POST: /Login
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Login(LoginDto model, string returnUrl)
@@ -45,19 +43,20 @@ namespace autobase.Controllers
             employee.LastLoginAt = DateTime.Now;
             _db.SaveChanges();
 
-            // Create Forms Authentication ticket
+            // Set auth cookie
             FormsAuthentication.SetAuthCookie(employee.EmployeeNumber, model.RememberMe);
 
-            // Store user info in session
+            // Store session data
             Session["EmployeeId"] = employee.Id;
             Session["EmployeeName"] = employee.FullName;
             Session["EmployeeNumber"] = employee.EmployeeNumber;
             Session["Role"] = employee.Role;
 
+            // Honor returnUrl if safe, otherwise go to role dashboard
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToDashboard();
         }
 
         // GET: Account/Logout
@@ -68,6 +67,26 @@ namespace autobase.Controllers
             Session.Clear();
             Session.Abandon();
             return RedirectToAction("Login", "Account");
+        }
+
+        // ── helpers ──────────────────────────────────────────────────────────
+        // Controllers/AccountController.cs — only RedirectToDashboard() changes
+        private ActionResult RedirectToDashboard()
+        {
+            var role = Session["Role"]?.ToString()
+                       ?? _db.Employees
+                              .Where(e => e.EmployeeNumber == User.Identity.Name)
+                              .Select(e => e.Role)
+                              .FirstOrDefault();
+
+            switch (role)
+            {
+                case "SuperAdmin":
+                case "Admin":
+                    return RedirectToAction("Index", "AdminDashboard");
+                default:                    // "Employee"
+                    return RedirectToAction("Index", "EmployeeDashboard");
+            }
         }
 
         protected override void Dispose(bool disposing)

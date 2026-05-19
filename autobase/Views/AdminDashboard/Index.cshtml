@@ -1,0 +1,531 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Dashboard";
+    var role = ViewBag.Role as string ?? "Admin";
+    var name = ViewBag.EmployeeName as string ?? "User";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoBase &mdash; Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Global tokens (shared with partials) ────────────── */
+        :root {
+            --red: #E63946;
+            --red-dark: #c1121f;
+            --red-glow: rgba(230,57,70,.14);
+            --blue: #3A86FF;
+            --blue-dark: #2563EB;
+            --blue-glow: rgba(58,134,255,.13);
+            --cyan: #06D6A0;
+            --cyan-glow: rgba(6,214,160,.12);
+            --orange: #FF9F1C;
+            --black: #F0F4F8;
+            --surface: #FFFFFF;
+            --surface-2: #F5F8FB;
+            --surface-3: #E4EBF2;
+            --border: rgba(0,0,0,.08);
+            --border-hi: rgba(58,134,255,.35);
+            --text-1: #0D1B2A;
+            --text-2: #4A5E75;
+            --text-3: #9AAFC4;
+            --sidebar-w: 260px;
+            --topbar-h: 64px;
+            --radius: 12px;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Barlow', sans-serif;
+            background: var(--black);
+            color: var(--text-1);
+        }
+
+        /* ── Layout ──────────────────────────────────────────── */
+        .layout {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ── Content area ────────────────────────────────────── */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--surface-3) transparent;
+            background: radial-gradient(ellipse 60% 40% at 80% 0%, rgba(58,134,255,.07) 0%, transparent 70%), radial-gradient(ellipse 40% 30% at 10% 100%, rgba(230,57,70,.04) 0%, transparent 70%), #F0F4F8;
+        }
+
+        /* ── Section heading ─────────────────────────────────── */
+        .section-heading {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--text-3);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .section-heading::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border);
+            }
+
+        /* ── Stat cards ──────────────────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
+            animation: fadeUp .5s both;
+        }
+
+            .stat-card:nth-child(1) {
+                animation-delay: .05s;
+            }
+
+            .stat-card:nth-child(2) {
+                animation-delay: .10s;
+            }
+
+            .stat-card:nth-child(3) {
+                animation-delay: .15s;
+            }
+
+            .stat-card:nth-child(4) {
+                animation-delay: .20s;
+            }
+
+            /* Card accent corner */
+            .stat-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 70px;
+                height: 70px;
+                border-radius: 0 var(--radius) 0 70px;
+            }
+
+            .stat-card:nth-child(1)::before {
+                background: var(--blue-glow);
+            }
+
+            .stat-card:nth-child(2)::before {
+                background: var(--red-glow);
+            }
+
+            .stat-card:nth-child(3)::before {
+                background: var(--cyan-glow);
+            }
+
+            .stat-card:nth-child(4)::before {
+                background: rgba(255,159,28,.12);
+            }
+
+            /* Bottom color strip */
+            .stat-card::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+            }
+
+            .stat-card:nth-child(1)::after {
+                background: var(--blue);
+            }
+
+            .stat-card:nth-child(2)::after {
+                background: var(--red);
+            }
+
+            .stat-card:nth-child(3)::after {
+                background: var(--cyan);
+            }
+
+            .stat-card:nth-child(4)::after {
+                background: var(--orange);
+            }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 32px rgba(0,0,0,.10);
+            }
+
+            .stat-card:nth-child(1):hover {
+                border-color: var(--blue);
+                box-shadow: 0 8px 32px rgba(58,134,255,.15);
+            }
+
+            .stat-card:nth-child(2):hover {
+                border-color: var(--red);
+                box-shadow: 0 8px 32px rgba(230,57,70,.15);
+            }
+
+            .stat-card:nth-child(3):hover {
+                border-color: var(--cyan);
+                box-shadow: 0 8px 32px rgba(6,214,160,.12);
+            }
+
+            .stat-card:nth-child(4):hover {
+                border-color: var(--orange);
+                box-shadow: 0 8px 32px rgba(255,159,28,.12);
+            }
+
+        .stat-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--text-3);
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card:nth-child(1) .stat-value {
+            color: var(--blue);
+        }
+
+        .stat-card:nth-child(2) .stat-value {
+            color: var(--red);
+        }
+
+        .stat-card:nth-child(3) .stat-value {
+            color: var(--cyan);
+        }
+
+        .stat-card:nth-child(4) .stat-value {
+            color: var(--orange);
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 8px;
+        }
+
+            .stat-sub .up {
+                color: var(--cyan);
+            }
+
+            .stat-sub .down {
+                color: var(--red);
+            }
+
+        /* ── Table card ──────────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            animation: fadeUp .5s .25s both;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-2);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-1);
+            flex: 1;
+            font-family: 'Barlow Condensed', sans-serif;
+            letter-spacing: .8px;
+            font-size: 15px;
+        }
+
+        .card-action {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--blue);
+            text-decoration: none;
+            padding: 6px 16px;
+            border: 1px solid rgba(58,134,255,.35);
+            border-radius: 8px;
+            transition: background .18s, box-shadow .18s;
+            letter-spacing: .4px;
+        }
+
+            .card-action:hover {
+                background: var(--blue-glow);
+                box-shadow: 0 0 16px rgba(58,134,255,.2);
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead tr {
+            background: var(--surface-2);
+        }
+
+        th {
+            text-align: left;
+            padding: 11px 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-3);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-2);
+        }
+
+            td:first-child {
+                color: var(--text-1);
+                font-weight: 500;
+            }
+
+        tbody tr {
+            transition: background .15s;
+        }
+
+            tbody tr:hover {
+                background: rgba(58,134,255,.04);
+            }
+
+        /* Plate no – monospace feel */
+        .plate {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 13px;
+            letter-spacing: .5px;
+            color: var(--blue);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .badge-green {
+            background: rgba(6,214,160,.12);
+            color: var(--cyan);
+            border: 1px solid rgba(6,214,160,.25);
+        }
+
+        .badge-yellow {
+            background: rgba(255,159,28,.12);
+            color: var(--orange);
+            border: 1px solid rgba(255,159,28,.25);
+        }
+
+        .badge-gray {
+            background: rgba(0,0,0,.06);
+            color: var(--text-3);
+            border: 1px solid rgba(0,0,0,.1);
+        }
+
+        .badge-red {
+            background: var(--red-glow);
+            color: var(--red);
+            border: 1px solid rgba(230,57,70,.25);
+        }
+
+        /* ── Animations ──────────────────────────────────────── */
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+
+        <!-- ── Sidebar partial ────────────────────────────────── -->
+        @Html.Partial("_Sidebar")
+
+        <!-- ── Main ──────────────────────────────────────────── -->
+        <div class="main">
+
+            <!-- ── Topbar partial ─────────────────────────────── -->
+            @Html.Partial("_Topbar")
+
+            <!-- ── Content ───────────────────────────────────── -->
+            <div class="content">
+
+                <div class="section-heading">Fleet Overview</div>
+
+                <!-- Stat cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Vehicles</div>
+                        <div class="stat-value">48</div>
+                        <div class="stat-sub"><span class="up">↑ 4</span> this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Allocated</div>
+                        <div class="stat-value">31</div>
+                        <div class="stat-sub">64% of fleet</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Available</div>
+                        <div class="stat-value">17</div>
+                        <div class="stat-sub"><span class="up">↑ 2</span> returned today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending Requests</div>
+                        <div class="stat-value">6</div>
+                        <div class="stat-sub"><span class="down">↑ 2</span> since yesterday</div>
+                    </div>
+                </div>
+
+                <div class="section-heading">Recent Activity</div>
+
+                <!-- Allocations table -->
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Recent Allocations</span>
+                        <a href="#" class="card-action">View All</a>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Plate No.</th>
+                                <th>Assigned To</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Toyota Innova</td>
+                                <td><span class="plate">BR-01-AB-1234</span></td>
+                                <td>Rajesh Kumar</td>
+                                <td>19 May 2026</td>
+                                <td><span class="badge badge-green">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>Mahindra Scorpio</td>
+                                <td><span class="plate">BR-05-CD-5678</span></td>
+                                <td>Priya Sharma</td>
+                                <td>18 May 2026</td>
+                                <td><span class="badge badge-green">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>Tata Safari</td>
+                                <td><span class="plate">BR-02-EF-9101</span></td>
+                                <td>Amit Singh</td>
+                                <td>17 May 2026</td>
+                                <td><span class="badge badge-yellow">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>Hyundai Creta</td>
+                                <td><span class="plate">BR-09-GH-1122</span></td>
+                                <td>Sunita Devi</td>
+                                <td>16 May 2026</td>
+                                <td><span class="badge badge-gray">Returned</span></td>
+                            </tr>
+                            <tr>
+                                <td>Maruti Ertiga</td>
+                                <td><span class="plate">BR-03-IJ-3344</span></td>
+                                <td>Deepak Mishra</td>
+                                <td>15 May 2026</td>
+                                <td><span class="badge badge-red">Overdue</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Active nav state
+        function setActive(el, title) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('pageTitle').innerHTML = title + ' <span>Overview</span>';
+            closeSidebar();
+        }
+
+        // Collapsible sub-menus
+        function toggleSub(id, btn) {
+            var sub = document.getElementById(id);
+            var isOpen = sub.classList.contains('open');
+            document.querySelectorAll('.nav-sub').forEach(s => s.classList.remove('open'));
+            document.querySelectorAll('.nav-parent').forEach(b => b.classList.remove('open'));
+            if (!isOpen) {
+                sub.classList.add('open');
+                btn.classList.add('open');
+            }
+        }
+
+        // Mobile sidebar
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+    </script>
+</body>
+</html>

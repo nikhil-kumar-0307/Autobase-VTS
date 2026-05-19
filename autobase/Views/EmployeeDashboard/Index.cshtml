@@ -1,0 +1,15 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Employee Dashboard";
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Dashboard</title>
+</head>
+<body>
+    <h1>Employee Dashboard</h1>
+    <p>Welcome, @ViewBag.EmployeeName (@ViewBag.Role)</p>
+    <a href="@Url.Action("Logout", "Account")">Logout</a>
+</body>
+</html>

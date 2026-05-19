@@ -1,0 +1,504 @@
+﻿@{
+    var role = ViewBag.Role as string ?? "Admin";
+    var name = ViewBag.EmployeeName as string ?? "User";
+}
+
+<style>
+    /* ── Sidebar Variables ───────────────────────────────────── */
+    :root {
+        --red: #E63946;
+        --red-dark: #c1121f;
+        --red-glow: rgba(230,57,70,.14);
+        --blue: #3A86FF;
+        --blue-dark: #2563EB;
+        --blue-glow: rgba(58,134,255,.13);
+        --cyan: #06D6A0;
+        --cyan-glow: rgba(6,214,160,.12);
+        --black: #F0F4F8;
+        --surface: #FFFFFF;
+        --surface-2: #F5F8FB;
+        --surface-3: #E4EBF2;
+        --border: rgba(0,0,0,.08);
+        --border-hi: rgba(230,57,70,.4);
+        --text-1: #0D1B2A;
+        --text-2: #4A5E75;
+        --text-3: #9AAFC4;
+        --sidebar-w: 260px;
+        --topbar-h: 64px;
+        --radius: 12px;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────── */
+    .sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+        z-index: 10;
+        transition: width .3s cubic-bezier(.22,1,.36,1);
+    }
+
+        /* diagonal stripe texture */
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient( 135deg, transparent, transparent 28px, rgba(0,0,0,.018) 28px, rgba(0,0,0,.018) 29px );
+            pointer-events: none;
+        }
+
+        /* glowing left accent line */
+        .sidebar::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--red) 0%, var(--blue) 100%);
+            opacity: .6;
+        }
+
+    /* Logo */
+    .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 20px;
+        height: var(--topbar-h);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        text-decoration: none;
+        position: relative;
+    }
+
+    .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--red), var(--red-dark));
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 0 18px rgba(230,57,70,.35);
+    }
+
+        .logo-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+    .logo-wordmark {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        line-height: 1;
+    }
+
+        .logo-wordmark .auto {
+            color: var(--text-1);
+        }
+
+        .logo-wordmark .base {
+            color: var(--red);
+        }
+
+    /* Nav scroll */
+    .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 16px 0 24px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--surface-3) transparent;
+    }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: var(--surface-3);
+            border-radius: 4px;
+        }
+
+    /* Section label */
+    .nav-section {
+        padding: 18px 20px 6px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--text-3);
+    }
+
+        .nav-section:first-child {
+            padding-top: 8px;
+        }
+
+    /* Nav item */
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-2);
+        text-decoration: none;
+        position: relative;
+        cursor: pointer;
+        transition: color .18s, background .18s;
+        white-space: nowrap;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+    }
+
+        .nav-item .nav-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            opacity: .5;
+            transition: opacity .18s;
+        }
+
+        .nav-item:hover {
+            color: var(--text-1);
+            background: rgba(0,0,0,.04);
+        }
+
+            .nav-item:hover .nav-icon {
+                opacity: 1;
+            }
+
+        /* Active — red accent */
+        .nav-item.active {
+            color: var(--red);
+            background: var(--red-glow);
+            font-weight: 600;
+        }
+
+            .nav-item.active .nav-icon {
+                opacity: 1;
+            }
+
+            .nav-item.active::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 6px;
+                bottom: 6px;
+                width: 3px;
+                background: linear-gradient(180deg, var(--red), var(--red-dark));
+                border-radius: 0 3px 3px 0;
+                box-shadow: 0 0 10px var(--red);
+            }
+
+    /* Sub-items */
+    .nav-sub {
+        display: none;
+        flex-direction: column;
+    }
+
+        .nav-sub.open {
+            display: flex;
+        }
+
+        .nav-sub .nav-item {
+            padding-left: 49px;
+            font-size: 13px;
+            font-weight: 400;
+        }
+            /* Sub-item active = blue accent */
+            .nav-sub .nav-item.active {
+                color: var(--blue);
+                background: var(--blue-glow);
+            }
+
+                .nav-sub .nav-item.active::before {
+                    background: linear-gradient(180deg, var(--blue), var(--blue-dark));
+                    box-shadow: 0 0 10px var(--blue);
+                }
+
+    /* Collapse arrow */
+    .nav-arrow {
+        margin-left: auto;
+        width: 14px;
+        height: 14px;
+        transition: transform .25s;
+        opacity: .4;
+    }
+
+    .nav-parent.open .nav-arrow {
+        transform: rotate(90deg);
+    }
+
+    /* Sidebar footer */
+    .sidebar-footer {
+        border-top: 1px solid var(--border);
+        padding: 16px 20px;
+        flex-shrink: 0;
+        background: var(--surface-2);
+    }
+
+    .sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--red), var(--blue));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+        box-shadow: 0 0 14px rgba(230,57,70,.3);
+    }
+
+    .user-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .user-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-1);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-role {
+        font-size: 11px;
+        color: var(--red);
+        font-weight: 600;
+        letter-spacing: .5px;
+    }
+
+    .logout-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-3);
+        padding: 6px;
+        border-radius: 6px;
+        transition: color .18s, background .18s;
+        display: flex;
+        align-items: center;
+    }
+
+        .logout-btn:hover {
+            color: var(--red);
+            background: var(--red-glow);
+        }
+
+    /* Mobile overlay */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 9;
+    }
+
+    @@media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            transform: translateX(-100%);
+            transition: transform .3s cubic-bezier(.22,1,.36,1);
+            z-index: 20;
+        }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+        .sidebar-overlay.open {
+            display: block;
+        }
+    }
+</style>
+
+<aside class="sidebar" id="sidebar">
+
+    <a class="sidebar-logo" href="#">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+                <rect x="1" y="5" width="15" height="11" rx="1" fill="rgba(255,255,255,.15)" />
+                <path d="M16 9h4l3 4v3h-7V9z" fill="rgba(255,255,255,.15)" />
+                <circle cx="5.5" cy="18.5" r="2.5" fill="rgba(255,255,255,.2)" />
+                <circle cx="18.5" cy="18.5" r="2.5" fill="rgba(255,255,255,.2)" />
+            </svg>
+        </div>
+        <span class="logo-wordmark">
+            <span class="auto">AUTO</span><span class="base">BASE</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav">
+
+        <!-- AUTOBASE section -->
+        <div class="nav-section">Autobase</div>
+
+        <a class="nav-item active" href="#" onclick="setActive(this,'Allocated Vehicles'); return false;">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3" />
+                <rect x="9" y="11" width="14" height="10" rx="2" />
+                <circle cx="12" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+            </svg>
+            Allocated Vehicle
+        </a>
+
+        <a class="nav-item" href="#" onclick="setActive(this,'Available Vehicles'); return false;">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 3h15v13H1z" />
+                <path d="M16 8h4l3 4v5h-7V8z" />
+                <circle cx="5.5" cy="18.5" r="2.5" />
+                <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            Available Vehicle
+        </a>
+
+        <a class="nav-item" href="#" onclick="setActive(this,'Vehicle Requests'); return false;">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="9" y1="13" x2="15" y2="13" />
+                <line x1="9" y1="17" x2="12" y2="17" />
+            </svg>
+            See Requests
+        </a>
+
+        <a class="nav-item" href="#" onclick="setActive(this,'Vehicle Reports'); return false;">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 20V10" />
+                <path d="M12 20V4" />
+                <path d="M6 20v-6" />
+            </svg>
+            Vehicle Report
+        </a>
+
+        <!-- VEHICLE section -->
+        <div class="nav-section">Vehicle</div>
+
+        <button class="nav-item nav-parent" onclick="toggleSub('vehicleSub',this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13" />
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                <circle cx="5.5" cy="18.5" r="2.5" />
+                <circle cx="18.5" cy="18.5" r="2.5" />
+            </svg>
+            Manage Vehicle
+            <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+            </svg>
+        </button>
+        <div class="nav-sub" id="vehicleSub">
+            <a class="nav-item" href="@Url.Action("AddVehicle","Vehicle")" onclick="setActive(this,'Add Vehicle')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="16" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+                Add Vehicle
+            </a>
+            <a class="nav-item" href="@Url.Action("EditVehicle","Vehicle")" onclick="setActive(this,'Edit Vehicle')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+                Edit Vehicle
+            </a>
+            <a class="nav-item" href="@Url.Action("DeleteVehicle","Vehicle")" onclick="setActive(this,'Delete Vehicle')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                </svg>
+                Delete Vehicle
+            </a>
+        </div>
+
+        <!-- USER section -->
+        <div class="nav-section">User</div>
+
+        <button class="nav-item nav-parent" onclick="toggleSub('userSub',this)">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                <path d="M16 3.13a4 4 0 010 7.75" />
+            </svg>
+            Manage Users
+            <svg class="nav-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+            </svg>
+        </button>
+        <div class="nav-sub" id="userSub">
+            <a class="nav-item" href="@Url.Action("AddEmployee","AdminDashboard")" onclick="setActive(this,'Add User')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="17" y1="11" x2="23" y2="11" />
+                </svg>
+                Add User
+            </a>
+            <a class="nav-item" href="@Url.Action("EditEmployee","AdminDashboard")" onclick="setActive(this,'Edit User')">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                Edit User
+            </a>
+        </div>
+
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="user-avatar">@(name.Length > 0 ? name[0].ToString().ToUpper() : "U")</div>
+            <div class="user-info">
+                <div class="user-name">@name</div>
+                <div class="user-role">@role</div>
+            </div>
+            <a href="@Url.Action("Logout","Account")" class="logout-btn" title="Sign out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
