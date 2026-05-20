@@ -25,6 +25,9 @@ namespace autobase.Models
         // Roles: "SuperAdmin", "Admin", "Employee"
         [Required, MaxLength(20)]
         public string Role { get; set; }
+        public string MobileNumber { get; set; }
+        public string Designation { get; set; }
+        public string Department { get; set; }
 
         public bool IsActive { get; set; } = true;
 

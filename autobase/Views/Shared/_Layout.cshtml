@@ -3,40 +3,74 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - My ASP.NET Application</title>
+    <title>@ViewBag.Title — AutoBase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ── Kill Bootstrap's navbar-fixed-top body padding ── */
+        body {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+            font-family: 'Inter', sans-serif;
+            background: #F5F8FB;
+            min-height: 100vh;
+        }
+
+        /* ── Kill Bootstrap's default container padding ── */
+        .container.body-content {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: none !important;
+            width: 100% !important;
+        }
+    </style>
 </head>
 <body>
-    <div class="navbar navbar-inverse navbar-fixed-top">
-        <div class="container">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            </div>
-            <div class="navbar-collapse collapse">
-                <ul class="nav navbar-nav">
-                    <li>@Html.ActionLink("Home", "Index", "Home")</li>
-                    <li>@Html.ActionLink("About", "About", "Home")</li>
-                    <li>@Html.ActionLink("Contact", "Contact", "Home")</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-    <div class="container body-content">
-        @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
-        </footer>
-    </div>
+    @RenderBody()
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required: false)
+
+    <script>
+        function toggleSub(id, btn) {
+            var sub = document.getElementById(id);
+            sub.classList.toggle('open');
+            btn.classList.toggle('open');
+        }
+
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.add('open');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('open');
+        }
+
+        (function () {
+            var path = window.location.pathname.toLowerCase();
+            document.querySelectorAll('.nav-item[href]').forEach(function (item) {
+                var href = item.getAttribute('href').toLowerCase();
+                if (href && href !== '#' && path.indexOf(href) !== -1) {
+                    item.classList.add('active');
+                    var sub = item.closest('.nav-sub');
+                    if (sub) {
+                        sub.classList.add('open');
+                        var parent = sub.previousElementSibling;
+                        if (parent) parent.classList.add('open');
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

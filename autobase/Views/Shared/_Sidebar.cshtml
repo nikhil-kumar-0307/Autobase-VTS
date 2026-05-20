@@ -4,7 +4,6 @@
 }
 
 <style>
-    /* ── Sidebar Variables ───────────────────────────────────── */
     :root {
         --red: #E63946;
         --red-dark: #c1121f;
@@ -12,14 +11,10 @@
         --blue: #3A86FF;
         --blue-dark: #2563EB;
         --blue-glow: rgba(58,134,255,.13);
-        --cyan: #06D6A0;
-        --cyan-glow: rgba(6,214,160,.12);
-        --black: #F0F4F8;
         --surface: #FFFFFF;
         --surface-2: #F5F8FB;
         --surface-3: #E4EBF2;
         --border: rgba(0,0,0,.08);
-        --border-hi: rgba(230,57,70,.4);
         --text-1: #0D1B2A;
         --text-2: #4A5E75;
         --text-3: #9AAFC4;
@@ -28,7 +23,6 @@
         --radius: 12px;
     }
 
-    /* ── Sidebar ─────────────────────────────────────────── */
     .sidebar {
         width: var(--sidebar-w);
         min-width: var(--sidebar-w);
@@ -43,16 +37,14 @@
         transition: width .3s cubic-bezier(.22,1,.36,1);
     }
 
-        /* diagonal stripe texture */
         .sidebar::before {
             content: '';
             position: absolute;
             inset: 0;
-            background: repeating-linear-gradient( 135deg, transparent, transparent 28px, rgba(0,0,0,.018) 28px, rgba(0,0,0,.018) 29px );
+            background: repeating-linear-gradient(135deg, transparent, transparent 28px, rgba(0,0,0,.018) 28px, rgba(0,0,0,.018) 29px);
             pointer-events: none;
         }
 
-        /* glowing left accent line */
         .sidebar::after {
             content: '';
             position: absolute;
@@ -64,7 +56,6 @@
             opacity: .6;
         }
 
-    /* Logo */
     .sidebar-logo {
         display: flex;
         align-items: center;
@@ -110,7 +101,6 @@
             color: var(--red);
         }
 
-    /* Nav scroll */
     .sidebar-nav {
         flex: 1;
         overflow-y: auto;
@@ -133,7 +123,6 @@
             border-radius: 4px;
         }
 
-    /* Section label */
     .nav-section {
         padding: 18px 20px 6px;
         font-size: 9px;
@@ -147,7 +136,6 @@
             padding-top: 8px;
         }
 
-    /* Nav item */
     .nav-item {
         display: flex;
         align-items: center;
@@ -184,7 +172,6 @@
                 opacity: 1;
             }
 
-        /* Active — red accent */
         .nav-item.active {
             color: var(--red);
             background: var(--red-glow);
@@ -207,7 +194,6 @@
                 box-shadow: 0 0 10px var(--red);
             }
 
-    /* Sub-items */
     .nav-sub {
         display: none;
         flex-direction: column;
@@ -222,7 +208,7 @@
             font-size: 13px;
             font-weight: 400;
         }
-            /* Sub-item active = blue accent */
+
             .nav-sub .nav-item.active {
                 color: var(--blue);
                 background: var(--blue-glow);
@@ -233,7 +219,6 @@
                     box-shadow: 0 0 10px var(--blue);
                 }
 
-    /* Collapse arrow */
     .nav-arrow {
         margin-left: auto;
         width: 14px;
@@ -246,7 +231,6 @@
         transform: rotate(90deg);
     }
 
-    /* Sidebar footer */
     .sidebar-footer {
         border-top: 1px solid var(--border);
         padding: 16px 20px;
@@ -314,7 +298,6 @@
             background: var(--red-glow);
         }
 
-    /* Mobile overlay */
     .sidebar-overlay {
         display: none;
         position: fixed;
@@ -346,7 +329,7 @@
 
 <aside class="sidebar" id="sidebar">
 
-    <a class="sidebar-logo" href="#">
+    <a class="sidebar-logo" href="@Url.Action("Index","AdminDashboard")">
         <div class="logo-icon">
             <svg viewBox="0 0 24 24" fill="none">
                 <rect x="1" y="5" width="15" height="11" rx="1" fill="rgba(255,255,255,.15)" />
@@ -362,10 +345,9 @@
 
     <nav class="sidebar-nav">
 
-        <!-- AUTOBASE section -->
         <div class="nav-section">Autobase</div>
 
-        <a class="nav-item active" href="#" onclick="setActive(this,'Allocated Vehicles'); return false;">
+        <a class="nav-item" href="@Url.Action("Index","AdminDashboard")">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11a2 2 0 012 2v3" />
                 <rect x="9" y="11" width="14" height="10" rx="2" />
@@ -375,7 +357,7 @@
             Allocated Vehicle
         </a>
 
-        <a class="nav-item" href="#" onclick="setActive(this,'Available Vehicles'); return false;">
+        <a class="nav-item" href="#">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 3h15v13H1z" />
                 <path d="M16 8h4l3 4v5h-7V8z" />
@@ -385,7 +367,7 @@
             Available Vehicle
         </a>
 
-        <a class="nav-item" href="#" onclick="setActive(this,'Vehicle Requests'); return false;">
+        <a class="nav-item" href="#">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
                 <polyline points="14 2 14 8 20 8" />
@@ -395,7 +377,7 @@
             See Requests
         </a>
 
-        <a class="nav-item" href="#" onclick="setActive(this,'Vehicle Reports'); return false;">
+        <a class="nav-item" href="#">
             <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 20V10" />
                 <path d="M12 20V4" />
@@ -404,7 +386,6 @@
             Vehicle Report
         </a>
 
-        <!-- VEHICLE section -->
         <div class="nav-section">Vehicle</div>
 
         <button class="nav-item nav-parent" onclick="toggleSub('vehicleSub',this)">
@@ -420,7 +401,7 @@
             </svg>
         </button>
         <div class="nav-sub" id="vehicleSub">
-            <a class="nav-item" href="@Url.Action("AddVehicle","Vehicle")" onclick="setActive(this,'Add Vehicle')">
+            <a class="nav-item" href="@Url.Action("AddVehicle","Vehicle")">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="16" />
@@ -428,14 +409,14 @@
                 </svg>
                 Add Vehicle
             </a>
-            <a class="nav-item" href="@Url.Action("EditVehicle","Vehicle")" onclick="setActive(this,'Edit Vehicle')">
+            <a class="nav-item" href="@Url.Action("EditVehicle","Vehicle")">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
                     <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                 </svg>
                 Edit Vehicle
             </a>
-            <a class="nav-item" href="@Url.Action("DeleteVehicle","Vehicle")" onclick="setActive(this,'Delete Vehicle')">
+            <a class="nav-item" href="@Url.Action("DeleteVehicle","Vehicle")">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="3 6 5 6 21 6" />
                     <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
@@ -446,7 +427,6 @@
             </a>
         </div>
 
-        <!-- USER section -->
         <div class="nav-section">User</div>
 
         <button class="nav-item nav-parent" onclick="toggleSub('userSub',this)">
@@ -462,7 +442,7 @@
             </svg>
         </button>
         <div class="nav-sub" id="userSub">
-            <a class="nav-item" href="@Url.Action("AddEmployee","AdminDashboard")" onclick="setActive(this,'Add User')">
+            <a class="nav-item" href="@Url.Action("AddUser","User")">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
                     <circle cx="8.5" cy="7" r="4" />
@@ -471,7 +451,7 @@
                 </svg>
                 Add User
             </a>
-            <a class="nav-item" href="@Url.Action("EditEmployee","AdminDashboard")" onclick="setActive(this,'Edit User')">
+            <a class="nav-item" href="@Url.Action("EditUser","User")">
                 <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
@@ -482,7 +462,6 @@
 
     </nav>
 
-    <!-- Footer -->
     <div class="sidebar-footer">
         <div class="sidebar-user">
             <div class="user-avatar">@(name.Length > 0 ? name[0].ToString().ToUpper() : "U")</div>

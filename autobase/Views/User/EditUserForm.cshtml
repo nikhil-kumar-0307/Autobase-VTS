@@ -1,0 +1,882 @@
+﻿@model autobase.Models.DTOs.EditUserDto
+@{
+    ViewBag.Title = "Edit User";
+    var name = ViewBag.EmployeeName as string ?? "Admin";
+    var role = ViewBag.Role as string ?? "Admin";
+    string initial = name.Length > 0 ? name[0].ToString().ToUpper() : "A";
+
+    Func<string, string> Err = field =>
+        ViewData.ModelState.ContainsKey(field) &&
+        ViewData.ModelState[field].Errors.Count > 0 ? " is-invalid" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit User — AutoBase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --red: #E63946;
+            --red-dark: #c1121f;
+            --red-glow: rgba(230,57,70,.12);
+            --blue: #3A86FF;
+            --blue-dark: #2563EB;
+            --blue-glow: rgba(58,134,255,.12);
+            --surface: #FFFFFF;
+            --surface-2: #F0F4F8;
+            --surface-3: #E4EBF2;
+            --border: rgba(0,0,0,.08);
+            --border-input: #D1DBE8;
+            --text-1: #0D1B2A;
+            --text-2: #4A5E75;
+            --text-3: #9AAFC4;
+            --sidebar-w: 260px;
+            --topbar-h: 64px;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--surface-2);
+            color: var(--text-1);
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden;
+        }
+
+        .shell {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .main-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: var(--topbar-h);
+            min-height: var(--topbar-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px 0 24px;
+            flex-shrink: 0;
+            z-index: 5;
+        }
+
+        .topbar-left h2 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-1);
+            line-height: 1.2;
+        }
+
+        .topbar-left p {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-avatar {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--red), var(--blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .top-user-info strong {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+            display: block;
+        }
+
+        .top-user-info span {
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .top-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            background: var(--red-glow);
+            color: var(--red);
+            border: 1px solid rgba(230,57,70,.25);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .18s;
+        }
+
+            .top-logout:hover {
+                background: rgba(230,57,70,.2);
+            }
+
+        .page-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .page-content {
+            padding: 28px 32px 48px;
+            width: 100%;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .page-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--blue-glow), rgba(245,166,35,.12));
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .page-header-icon svg {
+                color: var(--blue);
+            }
+
+        .page-header-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .page-header-text p {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .alert {
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: #ECFDF5;
+            border: 1px solid #6EE7B7;
+            color: #065F46;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.04);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            color: var(--text-2);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--surface-3);
+        }
+
+            .card-title svg {
+                color: var(--blue);
+                flex-shrink: 0;
+            }
+
+        /* Form */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+            .form-row.single {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row.last {
+                margin-bottom: 0;
+            }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-2);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .req {
+            color: var(--red);
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-input);
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-1);
+            background: #FAFBFC;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+            outline: none;
+            line-height: 1.5;
+        }
+
+            .form-control::placeholder {
+                color: var(--text-3);
+                font-size: 13px;
+            }
+
+            .form-control:hover:not(:focus) {
+                border-color: #B0C4D8;
+                background: #F7F9FB;
+            }
+
+            .form-control:focus {
+                border-color: var(--blue);
+                box-shadow: 0 0 0 3px var(--blue-glow);
+                background: #fff;
+            }
+
+            .form-control.is-invalid {
+                border-color: var(--red);
+                box-shadow: 0 0 0 3px var(--red-glow);
+                background: #FFF8F8;
+            }
+
+        .field-error {
+            font-size: 11px;
+            color: var(--red);
+            margin-top: 1px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+            .input-wrap .input-icon {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-3);
+                pointer-events: none;
+                display: flex;
+                align-items: center;
+            }
+
+            .input-wrap .form-control {
+                padding-left: 36px;
+            }
+
+        /* Password */
+        .pwd-wrap {
+            position: relative;
+        }
+
+            .pwd-wrap .form-control {
+                padding-right: 44px;
+            }
+
+        .pwd-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-3);
+            padding: 4px;
+            display: flex;
+            border-radius: 4px;
+            transition: color .18s, background .18s;
+        }
+
+            .pwd-toggle:hover {
+                color: var(--blue);
+                background: var(--blue-glow);
+            }
+
+        .pwd-hint {
+            background: #FFFBEB;
+            border: 1px solid #FDE68A;
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 12px;
+            color: #92400E;
+            line-height: 1.7;
+            align-self: center;
+        }
+
+            .pwd-hint strong {
+                color: #78350F;
+            }
+
+        /* Status toggle */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+        }
+
+        .toggle-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        .toggle-sub {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--surface-3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .toggle-switch input:checked + .toggle-track {
+            background: var(--blue);
+        }
+
+        .toggle-track::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,.2);
+        }
+
+        .toggle-switch input:checked + .toggle-track::before {
+            transform: translateX(20px);
+        }
+
+        /* Role cards */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .role-card {
+            border: 1.5px solid var(--border-input);
+            border-radius: var(--radius);
+            padding: 20px 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color .2s, background .2s, box-shadow .2s, transform .15s;
+            position: relative;
+            background: #FAFBFC;
+        }
+
+            .role-card input[type="radio"] {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .role-card:hover {
+                border-color: var(--blue);
+                background: var(--blue-glow);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(58,134,255,.12);
+            }
+
+            .role-card.selected {
+                border-color: var(--blue);
+                background: var(--blue-glow);
+                box-shadow: 0 0 0 3px rgba(58,134,255,.15);
+            }
+
+        .role-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 18px;
+            height: 18px;
+            background: var(--blue);
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .role-card.selected .role-check {
+            display: flex;
+        }
+
+        .role-icon-wrap {
+            width: 48px;
+            height: 48px;
+            background: var(--surface-3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            transition: background .2s;
+        }
+
+        .role-card:hover .role-icon-wrap, .role-card.selected .role-icon-wrap {
+            background: rgba(58,134,255,.15);
+        }
+
+        .role-icon-wrap svg {
+            width: 22px;
+            height: 22px;
+            color: var(--text-3);
+            transition: color .2s;
+        }
+
+        .role-card:hover .role-icon-wrap svg, .role-card.selected .role-icon-wrap svg {
+            color: var(--blue);
+        }
+
+        .role-card strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .role-card span {
+            font-size: 11px;
+            color: var(--text-3);
+            margin-top: 3px;
+            display: block;
+        }
+
+        /* Actions */
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+            padding-bottom: 20px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #3A86FF, #2563EB);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(58,134,255,.35);
+            transition: opacity .18s, transform .15s;
+        }
+
+            .btn-primary:hover {
+                opacity: .92;
+                transform: translateY(-1px);
+            }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            background: var(--surface);
+            color: var(--text-2);
+            border: 1.5px solid var(--border-input);
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .18s;
+        }
+
+            .btn-secondary:hover {
+                background: var(--surface-2);
+            }
+
+        @@media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-content {
+                padding: 20px 16px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+
+        @Html.Partial("_Sidebar")
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2>Good morning, @name</h2>
+                    <p>Here's what's happening today</p>
+                </div>
+                <div class="topbar-right">
+                    <div class="top-user">
+                        <div class="top-avatar">@initial</div>
+                        <div class="top-user-info">
+                            <strong>@name</strong>
+                            <span>@role</span>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("Logout","Account")" class="top-logout">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Logout
+                    </a>
+                </div>
+            </header>
+
+            <div class="page-scroll">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <div class="page-header-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                            </div>
+                            <div class="page-header-text">
+                                <h1>Edit User — @Model.FullName</h1>
+                                <p>Update employee #@Model.EmployeeNumber account details</p>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("EditUser","User")" class="btn-secondary">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12" />
+                                <polyline points="12 19 5 12 12 5" />
+                            </svg>
+                            Back to List
+                        </a>
+                    </div>
+
+                    @using (Html.BeginForm("EditUserForm", "User", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.Id)
+
+                        @* Employee Details *@
+                        <div class="card">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                Employee Details
+                            </div>
+
+                            <div class="form-row single">
+                                <div class="form-group">
+                                    <label class="form-label">Full Name <span class="req">*</span></label>
+                                    <div class="input-wrap">
+                                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" + Err("FullName"), placeholder = "e.g. Rajesh Kumar" })
+                                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "field-error" })
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Employee Number <span class="req">*</span></label>
+                                    <div class="input-wrap">
+                                        @Html.TextBoxFor(m => m.EmployeeNumber, new { @class = "form-control" + Err("EmployeeNumber"), placeholder = "e.g. 1001" })
+                                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 3H8L2 7h20l-6-4z" /></svg></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.EmployeeNumber, "", new { @class = "field-error" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Mobile Number <span class="req">*</span></label>
+                                    <div class="input-wrap">
+                                        @Html.TextBoxFor(m => m.MobileNumber, new { @class = "form-control" + Err("MobileNumber"), placeholder = "10-digit mobile number" })
+                                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.MobileNumber, "", new { @class = "field-error" })
+                                </div>
+                            </div>
+
+                            <div class="form-row last">
+                                <div class="form-group">
+                                    <label class="form-label">Designation <span class="req">*</span></label>
+                                    <div class="input-wrap">
+                                        @Html.TextBoxFor(m => m.Designation, new { @class = "form-control" + Err("Designation"), placeholder = "e.g. Junior Engineer" })
+                                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" /></svg></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.Designation, "", new { @class = "field-error" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Department <span class="req">*</span></label>
+                                    <div class="input-wrap">
+                                        @Html.TextBoxFor(m => m.Department, new { @class = "form-control" + Err("Department"), placeholder = "e.g. Operations" })
+                                        <span class="input-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg></span>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.Department, "", new { @class = "field-error" })
+                                </div>
+                            </div>
+                        </div>
+
+                        @* Account Status *@
+                        <div class="card">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                Account Status
+                            </div>
+                            <div class="toggle-row">
+                                <div>
+                                    <div class="toggle-label">Active Account</div>
+                                    <div class="toggle-sub">Inactive users cannot log in.</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    @Html.CheckBoxFor(m => m.IsActive, new { id = "isActiveToggle" })
+                                    <span class="toggle-track"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        @* Assign Role *@
+                        <div class="card">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                </svg>
+                                Assign Role <span class="req" style="font-size:13px;">*</span>
+                            </div>
+
+                            @Html.ValidationMessageFor(m => m.Role, "", new { @class = "field-error", style = "display:block;margin-bottom:10px;" })
+
+                            <div class="role-grid">
+                                @if (role == "SuperAdmin")
+                                {
+                                    <label class="role-card @(Model.Role == "SuperAdmin" ? "selected" : "")">
+                                        <input type="radio" name="Role" value="SuperAdmin" @(Model.Role == "SuperAdmin" ? "checked=\"checked\"" : "") />
+                                        <span class="role-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+                                        <div class="role-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg></div>
+                                        <strong>Super Admin</strong><span>Full system control</span>
+                                    </label>
+                                    <label class="role-card @(Model.Role == "Admin" ? "selected" : "")">
+                                        <input type="radio" name="Role" value="Admin" @(Model.Role == "Admin" ? "checked=\"checked\"" : "") />
+                                        <span class="role-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+                                        <div class="role-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg></div>
+                                        <strong>Admin</strong><span>Full system access</span>
+                                    </label>
+                                }
+                                <label class="role-card @(Model.Role == "Employee" ? "selected" : "")">
+                                    <input type="radio" name="Role" value="Employee" @(Model.Role == "Employee" ? "checked=\"checked\"" : "") />
+                                    <span class="role-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg></span>
+                                    <div class="role-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></div>
+                                    <strong>Employee</strong><span>Can request vehicles</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        @* Change Password *@
+                        <div class="card">
+                            <div class="card-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0110 0v4" />
+                                </svg>
+                                Change Password
+                            </div>
+                            <div class="form-row last" style="align-items:start;">
+                                <div class="form-group">
+                                    <label class="form-label">New Password <span style="color:var(--text-3);font-size:10px;font-weight:400;text-transform:none;">(leave blank to keep current)</span></label>
+                                    <div class="pwd-wrap">
+                                        @Html.PasswordFor(m => m.NewPassword, new { @class = "form-control" + Err("NewPassword"), id = "pwdInput", placeholder = "Enter new password…" })
+                                        <button type="button" class="pwd-toggle" onclick="togglePwd()" title="Show/hide">
+                                            <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    @Html.ValidationMessageFor(m => m.NewPassword, "", new { @class = "field-error" })
+                                </div>
+                                <div class="pwd-hint">
+                                    🔒 Leave blank to keep the current password unchanged.<br />
+                                    Enter a new password only if you want to reset it.<br />
+                                    <strong>Minimum 4 characters required.</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                Save Changes
+                            </button>
+                            <a href="@Url.Action("EditUser","User")" class="btn-secondary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+                                Cancel
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function togglePwd() {
+        var inp = document.getElementById('pwdInput');
+        var icon = document.getElementById('eyeIcon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+        } else {
+            inp.type = 'password';
+            icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        }
+    }
+
+    document.querySelectorAll('.role-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            document.querySelectorAll('.role-card').forEach(function (c) { c.classList.remove('selected'); });
+            this.classList.add('selected');
+            var radio = this.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        });
+    });
+    document.querySelectorAll('input[name="Role"]').forEach(function (r) {
+        if (r.checked) r.closest('.role-card').classList.add('selected');
+    });
+
+    function toggleSub(id, btn) { document.getElementById(id).classList.toggle('open'); btn.classList.toggle('open'); }
+    function openSidebar()  { document.getElementById('sidebar').classList.add('open');    document.getElementById('overlay').classList.add('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var path = window.location.pathname.toLowerCase();
+        document.querySelectorAll('.nav-item[href]').forEach(function (item) {
+            var href = item.getAttribute('href').toLowerCase();
+            if (href && href !== '#' && path.indexOf(href) !== -1) {
+                item.classList.add('active');
+                var sub = item.closest('.nav-sub');
+                if (sub) { sub.classList.add('open'); var p = sub.previousElementSibling; if (p) p.classList.add('open'); }
+            }
+        });
+    });
+    </script>
+</body>
+</html>

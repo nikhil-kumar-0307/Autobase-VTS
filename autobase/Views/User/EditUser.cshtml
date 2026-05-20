@@ -1,0 +1,648 @@
+﻿@using autobase.Models
+@model List<autobase.Models.Employee>
+@{
+    ViewBag.Title = "Edit User";
+    var name = ViewBag.EmployeeName as string ?? "Admin";
+    var role = ViewBag.Role as string ?? "Admin";
+    string initial = name.Length > 0 ? name[0].ToString().ToUpper() : "A";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit User — AutoBase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --red: #E63946;
+            --red-dark: #c1121f;
+            --red-glow: rgba(230,57,70,.12);
+            --blue: #3A86FF;
+            --blue-dark: #2563EB;
+            --blue-glow: rgba(58,134,255,.12);
+            --green: #06D6A0;
+            --green-glow: rgba(6,214,160,.12);
+            --surface: #FFFFFF;
+            --surface-2: #F0F4F8;
+            --surface-3: #E4EBF2;
+            --border: rgba(0,0,0,.08);
+            --border-input: #D1DBE8;
+            --text-1: #0D1B2A;
+            --text-2: #4A5E75;
+            --text-3: #9AAFC4;
+            --sidebar-w: 260px;
+            --topbar-h: 64px;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--surface-2);
+            color: var(--text-1);
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden;
+        }
+
+        .shell {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .main-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: var(--topbar-h);
+            min-height: var(--topbar-h);
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px 0 24px;
+            flex-shrink: 0;
+            z-index: 5;
+        }
+
+        .topbar-left h2 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-1);
+            line-height: 1.2;
+        }
+
+        .topbar-left p {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .top-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-avatar {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--red), var(--blue));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(58,134,255,.3);
+        }
+
+        .top-user-info strong {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+            display: block;
+        }
+
+        .top-user-info span {
+            font-size: 11px;
+            color: var(--text-3);
+        }
+
+        .top-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            background: var(--red-glow);
+            color: var(--red);
+            border: 1px solid rgba(230,57,70,.25);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .18s;
+        }
+
+            .top-logout:hover {
+                background: rgba(230,57,70,.2);
+            }
+
+        /* Scroll */
+        .page-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .page-content {
+            padding: 28px 32px 48px;
+            width: 100%;
+        }
+
+        /* Page header */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .page-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--blue-glow), var(--red-glow));
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .page-header-icon svg {
+                color: var(--blue);
+            }
+
+        .page-header-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .page-header-text p {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 2px;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #F5A623, #E8960F);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(230,150,15,.35);
+            transition: opacity .18s, transform .15s;
+        }
+
+            .btn-add:hover {
+                opacity: .92;
+                transform: translateY(-1px);
+            }
+
+        /* Alert */
+        .alert {
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .alert-success {
+            background: #ECFDF5;
+            border: 1px solid #6EE7B7;
+            color: #065F46;
+        }
+
+        /* Table card */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 4px rgba(0,0,0,.04);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--surface-3);
+        }
+
+        .table-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-1);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-2);
+            border: 1.5px solid var(--border-input);
+            border-radius: 8px;
+            padding: 7px 12px;
+            transition: border-color .18s;
+        }
+
+            .search-box:focus-within {
+                border-color: var(--blue);
+            }
+
+            .search-box svg {
+                color: var(--text-3);
+                flex-shrink: 0;
+            }
+
+            .search-box input {
+                background: none;
+                border: none;
+                outline: none;
+                font-size: 13px;
+                font-family: 'Inter', sans-serif;
+                color: var(--text-1);
+                width: 200px;
+            }
+
+                .search-box input::placeholder {
+                    color: var(--text-3);
+                }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 10px 16px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-3);
+            background: var(--surface-2);
+            text-align: left;
+            border-bottom: 1px solid var(--surface-3);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--surface-3);
+            transition: background .15s;
+        }
+
+            tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            tbody tr:hover {
+                background: #F7FAFD;
+            }
+
+        td {
+            padding: 13px 16px;
+            font-size: 13px;
+            color: var(--text-2);
+            vertical-align: middle;
+        }
+
+        /* Avatar cell */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-av {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-av-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-1);
+        }
+
+        /* Role badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-superadmin {
+            background: rgba(230,57,70,.1);
+            color: var(--red);
+        }
+
+        .badge-admin {
+            background: rgba(58,134,255,.1);
+            color: var(--blue);
+        }
+
+        .badge-employee {
+            background: rgba(6,214,160,.12);
+            color: #059669;
+        }
+
+        /* Status dot */
+        .status-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .dot-active {
+            background: #06D6A0;
+        }
+
+        .dot-inactive {
+            background: var(--text-3);
+        }
+
+        /* Action buttons */
+        .btn-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--blue-glow);
+            color: var(--blue);
+            border: 1px solid rgba(58,134,255,.25);
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .18s, transform .15s;
+        }
+
+            .btn-edit:hover {
+                background: rgba(58,134,255,.2);
+                transform: translateY(-1px);
+            }
+
+        /* Empty state */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-3);
+        }
+
+            .empty-state svg {
+                margin-bottom: 12px;
+                opacity: .4;
+            }
+
+            .empty-state p {
+                font-size: 14px;
+            }
+
+        @@media (max-width: 768px) {
+            .page-content {
+                padding: 20px 16px 40px;
+            }
+
+            .search-box input {
+                width: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+
+        @Html.Partial("_Sidebar")
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2>Good morning, @name</h2>
+                    <p>Here's what's happening today</p>
+                </div>
+                <div class="topbar-right">
+                    <div class="top-user">
+                        <div class="top-avatar">@initial</div>
+                        <div class="top-user-info">
+                            <strong>@name</strong>
+                            <span>@role</span>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("Logout","Account")" class="top-logout">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                        Logout
+                    </a>
+                </div>
+            </header>
+
+            <div class="page-scroll">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <div class="page-header-left">
+                            <div class="page-header-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                            </div>
+                            <div class="page-header-text">
+                                <h1>Edit User</h1>
+                                <p>Update login account details for existing users.</p>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("AddUser","User")" class="btn-add">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            Add User
+                        </a>
+                    </div>
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">✓ @TempData["Success"]</div>
+                    }
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <span class="table-title">All Login Users (@Model.Count)</span>
+                            <div class="search-box">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                </svg>
+                                <input type="text" id="searchInput" placeholder="Search users…" oninput="filterTable()" />
+                            </div>
+                        </div>
+
+                        <table id="userTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Employee No.</th>
+                                    <th>Mobile</th>
+                                    <th>Designation</th>
+                                    <th>Department</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!Model.Any())
+                                {
+                                    <tr>
+                                        <td colspan="9">
+                                            <div class="empty-state">
+                                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                                                    <circle cx="9" cy="7" r="4" />
+                                                    <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                                                    <path d="M16 3.13a4 4 0 010 7.75" />
+                                                </svg>
+                                                <p>No users found.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    int i = 1;
+                                    foreach (var emp in Model)
+                                    {
+                                        var colors = new[] { "#E63946", "#3A86FF", "#06D6A0", "#F5A623", "#7B2D8B", "#2EC4B6" };
+                                        var avatarColor = colors[emp.Id % colors.Length];
+                                        var avatarLetter = emp.FullName.Length > 0 ? emp.FullName[0].ToString().ToUpper() : "?";
+                                        var badgeClass = emp.Role == "SuperAdmin" ? "badge-superadmin" : (emp.Role == "Admin" ? "badge-admin" : "badge-employee");
+
+                                        <tr>
+                                            <td style="color:var(--text-3); font-size:12px;">@i</td>
+                                            <td>
+                                                <div class="user-cell">
+                                                    <div class="user-av" style="background:@avatarColor;">@avatarLetter</div>
+                                                    <span class="user-av-name">@emp.FullName</span>
+                                                </div>
+                                            </td>
+                                            <td style="font-family:monospace; color:var(--text-1);">#@emp.EmployeeNumber</td>
+                                            <td>@(emp.MobileNumber ?? "—")</td>
+                                            <td>@(emp.Designation ?? "—")</td>
+                                            <td>@(emp.Department ?? "—")</td>
+                                            <td><span class="badge @badgeClass">@emp.Role</span></td>
+                                            <td>
+                                                <span class="status-dot">
+                                                    <span class="dot @(emp.IsActive ? "dot-active" : "dot-inactive")"></span>
+                                                    @(emp.IsActive ? "Active" : "Inactive")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("EditUserForm","User", new { id = emp.Id })" class="btn-edit">
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                                        <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                                    </svg>
+                                                    Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        i++;
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function filterTable() {
+        var q = document.getElementById('searchInput').value.toLowerCase();
+        document.querySelectorAll('#userTable tbody tr').forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+
+    function toggleSub(id, btn) { document.getElementById(id).classList.toggle('open'); btn.classList.toggle('open'); }
+    function openSidebar()  { document.getElementById('sidebar').classList.add('open');    document.getElementById('overlay').classList.add('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var path = window.location.pathname.toLowerCase();
+        document.querySelectorAll('.nav-item[href]').forEach(function (item) {
+            var href = item.getAttribute('href').toLowerCase();
+            if (href && href !== '#' && path.indexOf(href) !== -1) {
+                item.classList.add('active');
+                var sub = item.closest('.nav-sub');
+                if (sub) { sub.classList.add('open'); var p = sub.previousElementSibling; if (p) p.classList.add('open'); }
+            }
+        });
+    });
+    </script>
+</body>
+</html>
